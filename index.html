@@ -2293,7 +2293,7 @@ var RECITERS = [
   {id:'Alafasy_128kbps', name:'مشاري العفاسي', note:'صوت محبب للأطفال'},
   {id:'Abdul_Basit_Murattal_192kbps', name:'عبد الباسط — مرتل', note:'ترتيل كلاسيكي'}
 ];
-var KEY='hifz.v1';
+var KEY='rayhana.v1';
 var app=document.getElementById('app');
 /* عرض «صلى الله عليه وسلم» بدل علامة ﷺ لأن الخط مش موجود على كل الأجهزة */
 function sawPass(root){
@@ -2472,7 +2472,7 @@ var TODDLER_CARDS=[{"id":"asal","word":"عسل","alt":"برطمان عسل","cat
 
   var VERSION = '1.0.0';
   var NS = 'hfz-toddler';
-  var EVENT_PREFIX = 'hifzi:toddler:';
+  var EVENT_PREFIX = 'rayhana:toddler:';
 
   var DEFAULT_LABELS = {
     region: 'بطاقات',
@@ -4375,7 +4375,7 @@ var DUAS_ALT={"before_eating":"سفرة فطار على الأرض، طبق رز
 
     /* ---- كارت الذكر/الدعاء (نفس الشكل في القسمين) ---- */
     /* ---- عدّاد الأذكار: محفوظ على الجهاز، ويفتكر الطفل وقف فين ---- */
-    var ADH_COUNT_KEY = 'hifzi.adhkar.counts.v1';
+    var ADH_COUNT_KEY = 'rayhana.adhkar.counts.v1';
 
     /* الأذكار اللي صوتها اتسجل ونزل على الموقع */
     var ADH_AUDIO_IDS = ['adhkar-01','adhkar-02','adhkar-03','adhkar-04','adhkar-05','adhkar-06','adhkar-07','adhkar-08','adhkar-09','adhkar-10','adhkar-11','adhkar-12','adhkar-13','adhkar-14','adhkar-15','adhkar-16','adhkar-17','adhkar-18','adhkar-19','adhkar-20','adhkar-21','adhkar-22','adhkar-23','adhkar-24','adhkar-25','adhkar-26'];
@@ -7944,7 +7944,7 @@ function screenHuruf(idx){
 
 
 /* ---------- مفكرة الأدعية: الطفل يكتب دعوته أو يختار من الأدعية، وكل حاجة على الجهاز ---------- */
-var MFK_KEY = 'hifzi.mufakkira.v1';
+var MFK_KEY = 'rayhana.mufakkira.v1';
 
 function mfkLoad() {
   try {
@@ -8058,7 +8058,7 @@ function screenMufakkira(mode) {
 
 
 /* ---------- رمضان والعيد: علامة الصيام، دعاء الإفطار، العشر الأواخر، تكبير العيد ---------- */
-var RAM_KEY = 'hifzi.ramadan.v1';
+var RAM_KEY = 'rayhana.ramadan.v1';
 
 function hijriNow() {
   try {
@@ -9284,7 +9284,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 
 <script id="theme-js">
 (function(){
-  var KEY='hifz_theme';           /* 'auto' | 'light' | 'dark' */
+  var KEY='rayhana_theme';           /* 'auto' | 'light' | 'dark' */
   var DARK_FROM=19, DARK_TO=6;    /* local hours: dark from 19:00 to 05:59 */
   function stored(){ try{ var v=localStorage.getItem(KEY); return (v==='light'||v==='dark'||v==='auto')?v:'auto'; }catch(e){ return 'auto'; } }
   function byClock(){ var h=new Date().getHours(); return (h>=DARK_FROM||h<DARK_TO)?'dark':'light'; }
