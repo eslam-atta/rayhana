@@ -1,0 +1,36 @@
+{
+  "id": "/rayhana/",
+  "name": "ريحانة — تحفيظ القرآن للأطفال",
+  "short_name": "ريحانة",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "تطبيق تحفيظ القرآن للأطفال: اسمع الآية، رددها، سجّل صوتك، واختبر نفسك. جزء عمّ والسور القصيرة، ونجوم وتقدّم لكل سورة.",
+  "start_url": "/rayhana/",
+  "scope": "/rayhana/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#fdf2f7",
+  "theme_color": "#fdf2f7",
+  "categories": [
+    "education",
+    "kids"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
