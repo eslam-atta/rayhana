@@ -1,5 +1,5 @@
 /* ريحانة — يشتغل من غير نت بعد أول فتح */
-var CACHE='rayhana-v1';
+var CACHE='rayhana-v2';
 var SHELL=['./','index.html','app.webmanifest','icon.svg','privacy.html'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));
