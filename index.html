@@ -5919,7 +5919,7 @@ function screenParent(){
   h+='<section class="card" style="margin-top:12px"><h2>عن التطبيق</h2>'+
     '<p class="sub" style="margin-top:6px">ريحانة — تطبيق تحفيظ القرآن للأطفال، جزء من موقع <b>eslam-atta.github.io</b> اللي بيملكه إسلام عطا. التطبيق صفحة ويب بتشتغل من نفس الموقع، ومفيش فيه أي محتوى من المستخدمين. التواصل الوحيد شات بالكود: بين اتنين اتبادلوا الكود بنفسهم، ومقفول افتراضيًا.</p>'+
     '<p class="sub" style="margin-top:8px"><a href="privacy.html" style="color:#a03a63;font-weight:700">سياسة الخصوصية</a></p>'+
-    '<p class="mini" style="margin-top:10px;color:#a37f8f">الإصدار <bdi dir="ltr" style="font-weight:800">v1.1</bdi> — فيه شات بالكود</p></section>';
+    '<p class="mini" style="margin-top:10px;color:#a37f8f">الإصدار <bdi dir="ltr" style="font-weight:800">v1.2</bdi> — فيه شات بالكود</p></section>';
   h+='<section class="card" id="installCard" style="margin-top:12px;display:none"><h2>ثبّت ريحانة على الشاشة</h2>'+
     '<p class="sub" style="margin-top:6px">أيقونة على شاشة الموبايل، وتشتغل من غير نت بعد أول فتح.</p>'+
     '<button class="btn mint block" id="installBtn" style="margin-top:10px">ثبّت التطبيق</button>'+
@@ -9814,10 +9814,12 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
     for (var i = 0; i < 6; i++) o += A.charAt(Math.floor(Math.random() * A.length));
     return o;
   }
+  var CODE_OK = false;
   function ensureCode() {
-    if (S.code) return Promise.resolve(S.code);
+    if (S.code && CODE_OK) return Promise.resolve(S.code);
     return signIn().then(function (me) {
       var col = db().collection('rayhanaCodes');
+      if (S.code) return healCode(col, me);
       function attempt(n) {
         if (n <= 0) return Promise.reject(new Error('codegen'));
         var c = newCode(), ref = col.doc(c), w;
@@ -9840,6 +9842,29 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
       }
       return attempt(6);
     });
+  }
+  /* الكود المحفوظ على الجهاز لازم يكون موجود على السيرفر وبتاع نفس المستخدم.
+     لو المستند اتمسح نرجّعه بنفس الكود بدل ما نغيّره، ولو بتاع حد تاني نعمل جديد. */
+  function healCode(col, me) {
+    return col.doc(S.code).get().then(function (sn) {
+      var v = (sn && sn.exists && sn.data()) || {};
+      if (sn.exists && v.uid === me) { CODE_OK = true; return S.code; }
+      if (!sn.exists) {
+        return col.doc(S.code).set({ code: S.code, uid: me, createdAt: ts() })
+          .then(function () { CODE_OK = true; return S.code; })
+          .catch(function () { S.code = ''; store(); return ensureCode(); });
+      }
+      S.code = ''; store();
+      return ensureCode();
+    }, function () { return S.code; });
+  }
+  function legacyApp(code) {
+    var c = String(code || '').trim().toUpperCase();
+    function chk(col) {
+      return db().collection(col).doc(c).get()
+        .then(function (s) { return s.exists ? col : ''; }, function () { return ''; });
+    }
+    return chk('codes').then(function (r) { return r || chk('hifzCodes'); });
   }
   function lookupCode(code) {
     code = String(code || '').trim().toUpperCase();
@@ -10142,7 +10167,14 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
         nav('#/chat/' + hit.uid);
       }).catch(function (e) {
         var t = String((e && message_of(e)) || '');
-        if (t.indexOf('notfound') >= 0) { if (note) note.textContent = 'الكود ده مش موجود — راجع الحروف.'; }
+        if (t.indexOf('notfound') >= 0) {
+          if (note) note.textContent = 'الكود ده مش موجود — راجع الحروف.';
+          legacyApp(v).then(function (col2) {
+            if (!note) return;
+            if (col2 === 'codes') note.textContent = 'الكود ده من تطبيق «دلاب» القديم مش من ريحانة. افتح ريحانة على التليفون التاني وابعت الكود اللي ظاهر عنده.';
+            else if (col2 === 'hifzCodes') note.textContent = 'الكود ده من تطبيق «حِفظي» وشاتها منفصل. افتح ريحانة على التليفون التاني وابعت الكود اللي ظاهر عنده.';
+          });
+        }
         else if (t.indexOf('self') >= 0) { if (note) note.textContent = 'ده كودك انت.'; }
         else if (t.indexOf('dup') >= 0) { if (note) note.textContent = 'الكود ده متضاف عندك خلاص.'; }
         else if (t.indexOf('permission') >= 0 || t.indexOf('denied') >= 0) { if (note) note.textContent = 'مش مسموح — جرب تاني بعد شوية.'; }
