@@ -6456,7 +6456,10 @@ var TTS={ok:('speechSynthesis' in window),voice:null,ut:null,onend:null};
 function ttsPick(){
   if(!TTS.ok)return;
   var vs=speechSynthesis.getVoices()||[];
-  TTS.voice=vs.filter(function(v){return /^ar/i.test(v.lang);})[0]||null;
+  function rk(v){var l=(v.lang||'').toLowerCase();if(l.indexOf('-dz')>-1)return 0;if(l.indexOf('-ma')>-1||l.indexOf('-tn')>-1)return 1;return 2;}
+  var ar=vs.filter(function(v){return /^ar/i.test(v.lang);});
+  ar.sort(function(a,b){return rk(a)-rk(b);});
+  TTS.voice=ar[0]||null;
 }
 if(TTS.ok){ttsPick();try{speechSynthesis.onvoiceschanged=ttsPick;}catch(e){}}
 function ttsStop(){if(TTS.ok){try{speechSynthesis.cancel();}catch(e){}} TTS.onend=null;}
@@ -6465,7 +6468,7 @@ function ttsSpeak(text,done){
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang='ar-EG'; if(TTS.voice)u.voice=TTS.voice; u.rate=.82; u.pitch=1;
+    u.lang=(TTS.voice&&TTS.voice.lang)||'ar-EG'; if(TTS.voice)u.voice=TTS.voice; u.rate=.82; u.pitch=1;
     TTS.onend=done||null;
     u.onend=function(){var f=TTS.onend;TTS.onend=null;if(f)f();};
     u.onerror=function(){var f=TTS.onend;TTS.onend=null;if(f)f();};
