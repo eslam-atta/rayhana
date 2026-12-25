@@ -1,0 +1,37 @@
+name: rayhana-tts-dz
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prefer an Algerian device voice
+        run: |
+          python3 - <<'PY'
+          import io
+          p='index.html'
+          s=io.open(p,encoding='utf-8').read()
+          op="  TTS.voice=vs.filter(function(v){return /^ar/i.test(v.lang);})[0]||null;"
+          np=("  function rk(v){var l=(v.lang||'').toLowerCase();"
+              "if(l.indexOf('-dz')>-1)return 0;"
+              "if(l.indexOf('-ma')>-1||l.indexOf('-tn')>-1)return 1;return 2;}\n"
+              "  var ar=vs.filter(function(v){return /^ar/i.test(v.lang);});\n"
+              "  ar.sort(function(a,b){return rk(a)-rk(b);});\n"
+              "  TTS.voice=ar[0]||null;")
+          ol="    u.lang='ar-EG'; if(TTS.voice)u.voice=TTS.voice; u.rate=.82; u.pitch=1;"
+          nl="    u.lang=(TTS.voice&&TTS.voice.lang)||'ar-EG'; if(TTS.voice)u.voice=TTS.voice; u.rate=.82; u.pitch=1;"
+          assert s.count(op)==1, 'pick anchor'
+          assert s.count(ol)==1, 'lang anchor'
+          s=s.replace(op,np).replace(ol,nl)
+          io.open(p,'w',encoding='utf-8').write(s)
+          print('patched')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "rayhana-voice"
+          git config user.email "rayhana-voice@users.noreply.github.com"
+          git add index.html
+          git commit -m "ريحانة: صوت الجهاز يفضّل اللهجة الجزائرية" && git push
