@@ -1,8 +1,8 @@
 /* ريحانة — يشتغل من غير نت بعد أول فتح */
-var CACHE='rayhana-v6';
+var CACHE='rayhana-v7';
 var SHELL=['./','index.html','app.webmanifest','icon.svg','privacy.html','assets/audio/welcome-dz.mp3'];
 /* أصوات التطبيق بالجزائري — بتتحفظ كلها أول مرة عشان تشتغل من غير نت */
-var VOICE=['assets/audio/voice/2-voice-tabs-1.json','assets/audio/voice/3-voice-nums-1.json','assets/audio/voice/4-voice-nums-2.json','assets/audio/voice/5-voice-nums-3.json','assets/audio/voice/6-voice-prayer-1.json','assets/audio/voice/7-voice-prayer-2.json','assets/audio/voice/8-voice-prayer-3.json'];
+var VOICE=['assets/audio/voice/2-voice-tabs-1.json','assets/audio/voice/3-voice-nums-1.json','assets/audio/voice/4-voice-nums-2.json','assets/audio/voice/5-voice-nums-3.json','assets/audio/voice/6-voice-prayer-1.json','assets/audio/voice/7-voice-prayer-2.json','assets/audio/voice/8-voice-prayer-3.json','assets/audio/voice/9-voice-huruf-toddler.json'];
 
 /* خرطة الأصوات: كل رابط صوت قديم في التطبيق -> المقطع الجزائري اللي يقابله */
 var TABIDS={'tab-01':'tab-day','tab-02':'tab-surahs','tab-03':'tab-games','tab-04':'tab-hadith','tab-05':'tab-quiz','tab-06':'tab-parent','tab-07':'tab-adhkar','tab-09':'tab-stories','tab-10':'tab-akhlaq','tab-11':'tab-asma','tab-12':'tab-words','tab-13':'tab-din','tab-14':'tab-duas','tab-15':'tab-prayer'};
@@ -13,6 +13,8 @@ function voiceId(u){
   if(/say-pass\.mp3$/.test(u))return 'result-pass';
   if(/say-fail\.mp3$/.test(u))return 'result-fail';
   if(/qibla-right\.mp3$/.test(u))return 'qibla-right';
+  if((m=u.match(/\/audio\/huruf\/huruf-([0-9]+)\.mp3$/)))return 'huruf-'+m[1];
+  if((m=u.match(/\/audio\/toddler\/([a-z0-9]+)\.mp3$/)))return 'toddler-'+m[1];
   if((m=u.match(/\/audio\/prayer\/(wudu|salah)-([0-9]+)\.mp3$/)))return 'prayer-'+m[1]+'-'+m[2];
   if(/\/assets\/audio\/welcome-dz\.mp3$/.test(u))return 'welcome';
   return '';
