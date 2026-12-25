@@ -6467,6 +6467,7 @@ function ttsSpeak(text,done){
   if(!TTS.ok)return false;
   try{
     speechSynthesis.cancel();
+    if(!TTS.voice)ttsPick();
     var u=new SpeechSynthesisUtterance(text);
     u.lang=(TTS.voice&&TTS.voice.lang)||'ar-EG'; if(TTS.voice)u.voice=TTS.voice; u.rate=.82; u.pitch=1;
     TTS.onend=done||null;
