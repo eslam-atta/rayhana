@@ -1,0 +1,31 @@
+name: rayhana-vz-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix clip path
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'index.html'
+          s = io.open(p, encoding='utf-8').read()
+          old = "new Audio('assets/audio/vz/'+id+'.mp3')"
+          new = "new Audio('/rayhana/assets/audio/vz/'+id+'.mp3')"
+          assert s.count(old) == 1, 'anchor'
+          s = s.replace(old, new)
+          io.open(p, 'w', encoding='utf-8').write(s)
+          print('patched')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "rayhana-voice"
+          git config user.email "rayhana-voice@users.noreply.github.com"
+          git rm -q .github/workflows/vz-fix.yml
+          git add index.html
+          git commit -m "ريحانة: مسار مقاطع الأحاديث والأسئلة"
+          git push
