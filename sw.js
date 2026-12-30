@@ -1,5 +1,5 @@
 /* ريحانة — يشتغل من غير نت بعد أول فتح */
-var CACHE='rayhana-v7';
+var CACHE='rayhana-v8';
 var SHELL=['./','index.html','app.webmanifest','icon.svg','privacy.html','assets/audio/welcome-dz.mp3'];
 /* أصوات التطبيق بالجزائري — بتتحفظ كلها أول مرة عشان تشتغل من غير نت */
 var VOICE=['assets/audio/voice/2-voice-tabs-1.json','assets/audio/voice/3-voice-nums-1.json','assets/audio/voice/4-voice-nums-2.json','assets/audio/voice/5-voice-nums-3.json','assets/audio/voice/6-voice-prayer-1.json','assets/audio/voice/7-voice-prayer-2.json','assets/audio/voice/8-voice-prayer-3.json','assets/audio/voice/9-voice-huruf-toddler.json'];

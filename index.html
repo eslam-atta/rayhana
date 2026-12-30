@@ -6448,7 +6448,7 @@ document.addEventListener('click',function(e){
   }
 });
 
-window.addEventListener('hashchange',function(){try{aStop();}catch(e){} dispatch();try{setBarForStage();}catch(e){}});
+window.addEventListener('hashchange',function(){try{aStop();}catch(e){} try{vzStop();}catch(e){} dispatch();try{setBarForStage();}catch(e){}});
 window.addEventListener('popstate',function(){ try{ dispatch(); setBarForStage(); }catch(e){} });
 
 /* ---------- صوت الجهاز (مش تسجيل قارئ) ---------- */
@@ -6478,6 +6478,22 @@ function ttsSpeak(text,done){
   }catch(e){return false;}
 }
 
+/* ---------- أصوات مسجّلة (أحاديث وأسئلة) — بتتحمّل وقت الحاجة ---------- */
+var VZAU=null;
+function vzStop(){if(VZAU){try{VZAU.pause();VZAU.currentTime=0;}catch(e){} VZAU=null;}}
+function vzPlay(id,done){
+  return new Promise(function(res){
+    var a;
+    try{vzStop(); a=new Audio('assets/audio/vz/'+id+'.mp3'); a.preload='auto'; VZAU=a;}
+    catch(e){res(false);return;}
+    var settled=false;
+    a.onended=function(){if(VZAU===a)VZAU=null;if(done)done();};
+    a.onerror=function(){if(settled)return;settled=true;if(VZAU===a)VZAU=null;res(false);};
+    var p=a.play();
+    if(p&&p.then){p.then(function(){if(settled)return;settled=true;res(true);},function(){if(settled)return;settled=true;if(VZAU===a)VZAU=null;res(false);});}
+    else{settled=true;res(true);}
+  });
+}
 /* ---------- الأحاديث ---------- */
 var HADITH=null, QUIZ=null;
 var H={list:[],cur:null,mode:'listen',repLeft:1,timer:null,secs:0};
@@ -6571,12 +6587,12 @@ function screenHadith(id){
       (x.source_url?'<p style="margin:8px 0 0"><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener" style="font-size:12.5px;color:#a03a63;font-weight:700">المصدر على sunnah.com</a></p>':'')+'</div>';
     h+='<div class="modes" id="hmodes" style="margin-top:14px"><button data-m="listen" class="on">استماع</button><button data-m="repeat">ردّد</button></div>';
     h+='<div class="ctrl"><button class="big" id="hPlay" aria-label="اسمع الحديث">'+ICONS.speaker+'</button></div>';
-    h+='<p class="mini" id="hvoice" style="text-align:center;margin:8px 2px 0">'+(TTS.ok?'الصوت ده صوت الجهاز — مش تسجيل قارئ ولا راوٍ.':'جهازك مش فيه صوت عربي، فممكن القراءة متشتغلش.')+'</p>';
+    h+='<p class="mini" id="hvoice" style="text-align:center;margin:8px 2px 0">'+('الحديث مسجّل بصوت واحد. ولو مقطع مش موجود، هيقراه صوت الجهاز.')+'</p>';
     h+='<div class="count" id="hCount" style="display:none"><div class="num" id="hNum">٣</div><div><b>كرّر الحديث بصوت عالي</b><span>بعد كده نختبر</span></div></div>';
     h+='<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" id="hHide" style="flex:1">'+ICONS.eye+' اختبر نفسك</button></div>';
     h+='<div id="hTest"></div>';
     app.innerHTML=h;
-    $('#back').onclick=function(){ttsStop();go('#/hadith');};
+    $('#back').onclick=function(){ttsStop();vzStop();go('#/hadith');};
     $('#hPlay').onclick=function(){H.repLeft=1;speakHadith();};
     $$('#hmodes button').forEach(function(b){b.onclick=function(){
       $$('#hmodes button').forEach(function(y){y.classList.remove('on');});b.classList.add('on');
@@ -6588,12 +6604,16 @@ function screenHadith(id){
 }
 function speakHadith(){
   var x=H.cur; if(!x)return;
-  var ok=ttsSpeak(x.text,function(){
+  var after=function(){
     if(H.mode!=='repeat')return;
     var secs=Math.max(3,Math.min(12,Math.round(x.text.length/12)));
     startHCountdown(secs);
+  };
+  ttsStop();
+  vzPlay(x.id,after).then(function(ok){
+    if(ok)return;
+    if(!ttsSpeak(x.text,after))toast('مفيش صوت عربي على الجهاز');
   });
-  if(!ok)toast('مفيش صوت عربي على الجهاز');
 }
 function startHCountdown(secs){
   clearInterval(H.timer); H.secs=secs;
@@ -6656,14 +6676,14 @@ function paintQuizIntro(){
   var lv=level();
   $('#qbox').innerHTML='<div class="card" style="text-align:center;padding:22px 18px"><span class="i xl" style="color:#c94b7a">'+ICONS.help+'</span>'+
     '<h2 style="margin-top:8px">'+ar(QS.list.length)+' أسئلة</h2>'+
-    '<p class="sub" style="margin-top:6px">'+(lv===1?'الأسئلة هتتقرا لك بصوت الجهاز، واختار الإجابة الصح.':'اقرأ السؤال واختار الإجابة الصح.')+'</p>'+
+    '<p class="sub" style="margin-top:6px">'+(lv===1?'الأسئلة مسجّلة بصوت واحد. اسمع واختار الإجابة الصح.':'اقرأ السؤال واختار الإجابة الصح.')+'</p>'+
     '<button class="btn primary block" id="qStart" style="margin-top:16px">يلا نبدأ</button></div>';
   $('#qStart').onclick=function(){QS.i=0;QS.score=0;paintQuizQ();};
 }
 function paintQuizQ(){
   if(QS.i>=QS.list.length)return paintQuizEnd();
-  var x=qShuffle(QS.list[QS.i]); QS.cur=x; QS.answered=false;
   var lv=level();
+  var x=(lv===1?QS.list[QS.i]:qShuffle(QS.list[QS.i])); QS.cur=x; QS.answered=false;
   var h='<div class="card"><p class="mini" style="margin:0">سؤال '+ar(QS.i+1)+' من '+ar(QS.list.length)+' · '+esc(x.category||'')+'</p>'+
     '<h2 style="font-size:19px;margin-top:8px;line-height:1.5">'+esc(x.q)+'</h2>'+
     (lv===1?'<button class="btn ghost sm" id="qSpeak" style="margin-top:10px">'+ICONS.speaker+' اسمع السؤال</button>':'')+
@@ -6673,8 +6693,12 @@ function paintQuizQ(){
   $('#qbox').innerHTML=h;
   if(lv===1){
     var read=x.q+'. '+x.options.join('، أو ');
-    ttsSpeak(read);
-    $('#qSpeak').onclick=function(){ttsSpeak(read);};
+    var say=function(){
+      ttsStop();
+      vzPlay(x.id,function(){}).then(function(ok){if(!ok)ttsSpeak(read);});
+    };
+    say();
+    $('#qSpeak').onclick=say;
   }
   $$('#qopts .opt').forEach(function(b){b.onclick=function(){
     if(QS.answered)return; QS.answered=true;
