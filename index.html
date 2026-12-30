@@ -6484,7 +6484,7 @@ function vzStop(){if(VZAU){try{VZAU.pause();VZAU.currentTime=0;}catch(e){} VZAU=
 function vzPlay(id,done){
   return new Promise(function(res){
     var a;
-    try{vzStop(); a=new Audio('assets/audio/vz/'+id+'.mp3'); a.preload='auto'; VZAU=a;}
+    try{vzStop(); a=new Audio('/rayhana/assets/audio/vz/'+id+'.mp3'); a.preload='auto'; VZAU=a;}
     catch(e){res(false);return;}
     var settled=false;
     a.onended=function(){if(VZAU===a)VZAU=null;if(done)done();};
